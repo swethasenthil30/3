@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Leave Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(120deg, #f6d365, #fda085);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 800px;
+      margin: 40px auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      display: none;
+    }
+
+    h1 {
+      text-align: center;
+      color: #ff6600;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 12px;
+      width: 100%;
+      background: #ff6600;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #ff8533;
+    }
+
+    .stats {
+      margin-top: 20px;
+      background: #f7f7f7;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+      word-wrap: break-word;
+    }
+
+    th {
+      background: #ffb380;
+    }
+
+    .back-btn {
+      background: #888;
+      margin-top: 20px;
+      width: 100%;
+      border-radius: 10px;
+      padding: 12px;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Apply Leave Page -->
+  <div class="container" id="applyPage" style="display:block;">
+    <h1>Leave Management System</h1>
+    <label>Name:</label>
+    <input type="text" id="name">
+    <label>Register Number:</label>
+    <input type="text" id="regNo">
+    <label>Email:</label>
+    <input type="email" id="email">
+    <label>Leave Type:</label>
+    <select id="leaveType">
+      <option value="Casual Leave">Casual Leave</option>
+      <option value="Medical Leave">Medical Leave</option>
+      <option value="Emergency Leave">Emergency Leave</option>
+    </select>
+    <label>From Date:</label>
+    <input type="date" id="fromDate">
+    <label>To Date:</label>
+    <input type="date" id="toDate">
+    <label>Reason:</label>
+    <textarea id="reason"></textarea>
+
+    <button onclick="applyLeave()">Apply Leave</button>
+    <button onclick="goToHistory()">View Leave History</button>
+
+    <div class="stats">
+      <h3>Leave Stats</h3>
+      <p>Total Leaves Available: <span id="totalLeaves">20</span></p>
+      <p>Leaves Taken: <span id="leavesTaken">0</span></p>
+    </div>
+  </div>
+
+  <!-- Leave History Page -->
+  <div class="container" id="historyPage">
+    <h1>Leave History</h1>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Reg No</th>
+          <th>Email</th>
+          <th>Type</th>
+          <th>From</th>
+          <th>To</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody id="historyTable"></tbody>
+    </table>
+    <button class="back-btn" onclick="goBack()">⬅ Back</button>
+  </div>
+
+<script>
+  let totalLeaves = 20;
+  let leaves = JSON.parse(localStorage.getItem("leaves")) || [];
+
+  document.getElementById("leavesTaken").textContent = leaves.length;
+
+  function applyLeave() {
+    const name = document.getElementById("name").value.trim();
+    const regNo = document.getElementById("regNo").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const leaveType = document.getElementById("leaveType").value;
+    const fromDate = document.getElementById("fromDate").value;
+    const toDate = document.getElementById("toDate").value;
+    const reason = document.getElementById("reason").value.trim();
+
+    if(!name || !regNo || !email || !fromDate || !toDate || !reason){
+      alert("Please fill all fields!");
+      return;
+    }
+
+    if(leaves.length >= totalLeaves){
+      alert("No more leaves available!");
+      return;
+    }
+
+    const leave = {name, regNo, email, leaveType, fromDate, toDate, reason};
+    leaves.push(leave);
+    localStorage.setItem("leaves", JSON.stringify(leaves));
+
+    document.getElementById("leavesTaken").textContent = leaves.length;
+
+    alert("Leave Applied Successfully!");
+    document.getElementById("name").value = "";
+    document.getElementById("regNo").value = "";
+    document.getElementById("email").value = "";
+    document.getElementById("reason").value = "";
+  }
+
+  function goToHistory() {
+    document.getElementById("applyPage").style.display = "none";
+    document.getElementById("historyPage").style.display = "block";
+    const table = document.getElementById("historyTable");
+    table.innerHTML = "";
+    leaves.forEach(l => {
+      const row = `<tr>
+        <td>${l.name}</td>
+        <td>${l.regNo}</td>
+        <td>${l.email}</td>
+        <td>${l.leaveType}</td>
+        <td>${l.fromDate}</td>
+        <td>${l.toDate}</td>
+        <td>${l.reason}</td>
+      </tr>`;
+      table.innerHTML += row;
+    });
+  }
+  function goBack() {
+    document.getElementById("historyPage").style.display = "none";
+    document.getElementById("applyPage").style.display = "block";
+  }
+</script>
+
+</body>
+</html>
+      
